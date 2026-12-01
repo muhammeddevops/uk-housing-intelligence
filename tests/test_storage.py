@@ -1,7 +1,7 @@
-from pathlib import Path
 import pandas as pd
 
 from housing.storage.local import store_bronze_file, store_silver_parquet
+
 
 def test_store_bronze_file(tmp_path):
     source_path = tmp_path / "source.xlsx"

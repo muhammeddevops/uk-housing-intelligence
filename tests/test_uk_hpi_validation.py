@@ -27,6 +27,15 @@ def test_validate_uk_hpi_indices_rejects_empty_data():
         validate_uk_hpi_indices(df)
 
 
+
+def test_validate_uk_hpi_indices_rejects_missing_values():
+    df = create_valid_df()
+    df.loc[0, "price_index"] = None
+
+    with pytest.raises(ValueError, match="missing values"):
+        validate_uk_hpi_indices(df)
+
+
 def test_validate_uk_hpi_indices_rejects_duplicates():
     df = create_valid_df()
     df.loc[1, "reference_date"] = df.loc[0, "reference_date"]
@@ -49,3 +58,4 @@ def test_validate_uk_hpi_indices_rejects_missing_columns():
 
     with pytest.raises(ValueError, match="Missing required columns"):
         validate_uk_hpi_indices(df)
+

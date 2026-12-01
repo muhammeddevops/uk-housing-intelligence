@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
+
 def store_bronze_file(source_path: Path, destination_path: Path) -> Path:
     """Copy an original source file into the Bronze layer"""
 

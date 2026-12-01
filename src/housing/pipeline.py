@@ -4,6 +4,8 @@ from housing.config import BRONZE_DATA_DIR, SILVER_DATA_DIR
 from housing.ingestion.uk_hpi import extract_uk_hpi_indices
 from housing.storage.local import store_bronze_file, store_silver_parquet
 from housing.transformation.uk_hpi import transform_uk_hpi_indices
+from housing.validation.uk_hpi import validate_uk_hpi_indices
+
 
 def run_uk_hpi_pipeline(source_path: Path) -> Path:
     """Run the UK HPI ingestion and transformation pipeline."""
@@ -16,5 +18,7 @@ def run_uk_hpi_pipeline(source_path: Path) -> Path:
     raw_df = extract_uk_hpi_indices(bronze_path)
 
     transformed_df = transform_uk_hpi_indices(raw_df)
+
+    validate_uk_hpi_indices(transformed_df)
 
     return store_silver_parquet(transformed_df, silver_path)

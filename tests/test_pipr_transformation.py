@@ -140,5 +140,4 @@ def test_transform_pipr_data_numeric_types(sample_pipr_data):
 
     for column in numeric_columns:
         assert pd.api.types.is_numeric_dtype(transformed_df[column])
-
         

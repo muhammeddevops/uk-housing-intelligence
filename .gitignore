@@ -29,3 +29,5 @@ data/gold/*
 !data/silver/uk_hpi/.gitkeep
 !data/gold/
 !data/gold/.gitkeep
+
+inspect_ashe.py

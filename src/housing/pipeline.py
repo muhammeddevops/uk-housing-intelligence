@@ -1,11 +1,14 @@
 from pathlib import Path
 
 from housing.config import BRONZE_DATA_DIR, SILVER_DATA_DIR
+from housing.ingestion.ashe import extract_ashe_data
 from housing.ingestion.pipr import extract_pipr_data
 from housing.ingestion.uk_hpi import extract_uk_hpi_indices
 from housing.storage.local import store_bronze_file, store_silver_parquet
+from housing.transformation.ashe import transform_ashe_data
 from housing.transformation.pipr import transform_pipr_data
 from housing.transformation.uk_hpi import transform_uk_hpi_indices
+from housing.validation.ashe import validate_ashe_data
 from housing.validation.pipr import validate_pipr_data
 from housing.validation.uk_hpi import validate_uk_hpi_indices
 
@@ -41,4 +44,23 @@ def run_pipr_pipeline(source_path: Path) -> Path:
 
     return store_silver_parquet(transformed_df, silver_path)
 
+def run_ashe_pipeline(earnings_source_path: Path, cv_source_path: Path,) -> Path:
+    """Run the ASHE ingestion and transformation pipeline."""
 
+    bronze_earnings_path = BRONZE_DATA_DIR / "ashe" / earnings_source_path.name
+    
+    bronze_cv_path = BRONZE_DATA_DIR / "ashe" / cv_source_path.name
+
+    silver_path = SILVER_DATA_DIR / "ashe" / "ashe_earnings.parquet"
+
+    store_bronze_file(earnings_source_path, bronze_earnings_path)
+    store_bronze_file(cv_source_path, bronze_cv_path)
+
+    earnings_df = extract_ashe_data(earnings_source_path)
+    cv_df = extract_ashe_data(cv_source_path)
+
+    transformed_df = transform_ashe_data(earnings_df, cv_df)
+
+    validate_ashe_data(transformed_df)
+
+    return store_silver_parquet(transformed_df, silver_path)

@@ -1,7 +1,11 @@
 import pandas as pd
 import pytest
 
-from housing.pipeline import run_pipr_pipeline, run_uk_hpi_pipeline
+from housing.pipeline import (
+    run_ashe_pipeline,
+    run_pipr_pipeline,
+    run_uk_hpi_pipeline,
+)
 
 
 def test_run_uk_hpi_pipeline(tmp_path, monkeypatch):
@@ -202,3 +206,135 @@ def test_pipr_pipeline_rejects_invalid_data(tmp_path, monkeypatch):
     silver_path = silver_dir / "pipr" / "pipr_data.parquet"
 
     assert not silver_path.exists()
+
+
+def test_run_ashe_pipeline(tmp_path, monkeypatch):
+    earnings_source_path = tmp_path / "ashe_earnings.xlsx"
+    cv_source_path = tmp_path / "ashe_cv.xlsx"
+
+
+    earnings_df = pd.DataFrame({
+        "Description": ["Lancaster", "Preston"],
+        "Code": ["E07000121", "E07000123"],
+        "Median": [700.0, 720.0],
+        "Mean": [800.0, 820.0],
+    })
+
+    cv_df = pd.DataFrame({
+        "Description": ["Lancaster", "Preston"],
+        "Code": ["E07000121", "E07000123"],
+        "Median": [4.0, 6.0],
+        "Mean": [3.0, 4.0],
+    })
+
+    percentiles = [10, 20, 25, 30, 40, 60, 70, 75, 80, 90]
+
+    for percentile in percentiles:
+        earnings_df[percentile] = [500.0, 520.0]
+        cv_df[percentile] = [4.0, 5.0]
+
+    earnings_df.to_excel(
+        earnings_source_path,
+        sheet_name="Full-Time",
+        index=False,
+        startrow=4,
+    )
+
+    cv_df.to_excel(
+        cv_source_path,
+        sheet_name="Full-Time",
+        index=False,
+        startrow=4,
+    )
+
+    bronze_dir = tmp_path / "bronze"
+    silver_dir = tmp_path / "silver"
+
+
+    monkeypatch.setattr("housing.pipeline.BRONZE_DATA_DIR", bronze_dir)
+    monkeypatch.setattr("housing.pipeline.SILVER_DATA_DIR", silver_dir)
+
+    result = run_ashe_pipeline(earnings_source_path, cv_source_path)
+
+    bronze_earnings_path = bronze_dir / "ashe" / earnings_source_path.name
+    bronze_cv_path = bronze_dir / "ashe" / cv_source_path.name
+
+    silver_path = silver_dir / "ashe" / "ashe_earnings.parquet"
+
+    assert result == silver_path
+    assert bronze_earnings_path.exists()
+    assert bronze_cv_path.exists()
+    assert silver_path.exists()
+
+    stored_df = pd.read_parquet(silver_path)
+
+    assert len(stored_df) == 2
+    assert list(stored_df.columns) == [
+        "area_name",
+        "area_code",
+        "median_earnings",
+        "median_cv",
+        "median_status",
+        "mean_earnings",
+        "mean_cv",
+        "mean_status",      
+    ]
+    assert stored_df["area_name"].tolist() == ["Lancaster", "Preston"]
+
+
+def test_ashe_pipeline_rejects_invalid_data(tmp_path, monkeypatch):
+    earnings_source_path = tmp_path / "ashe_earnings.xlsx"
+    cv_source_path = tmp_path / "ashe_cv.xlsx"
+
+    earnings_df = pd.DataFrame({
+        "Description": ["Lancaster"],
+        "Code": ["E07000121"],
+        "Median": [700.0],
+        "Mean": [800.0]
+    })
+
+    cv_df = pd.DataFrame({
+        "Description": ["Lancaster"],
+        "Code": ["E07000121"],
+        "Median": [4.0],
+        "Mean": [3.0],
+    })
+
+    percentiles = [10, 20, 25, 30, 40, 60, 70, 75, 80, 90]
+
+    for percentile in percentiles:
+        earnings_df[percentile] = [500.0]
+        cv_df[percentile] = [4.0]
+
+    earnings_df.to_excel(
+        earnings_source_path,
+        sheet_name="Full-Time",
+        index=False,
+        startrow=4,
+    )
+
+    cv_df.to_excel(
+        cv_source_path,
+        sheet_name="Full-Time",
+        index=False,
+        startrow=4,
+    )
+
+    bronze_dir = tmp_path / "bronze"
+    silver_dir = tmp_path / "silver"
+
+    monkeypatch.setattr("housing.pipeline.BRONZE_DATA_DIR", bronze_dir)
+    monkeypatch.setattr("housing.pipeline.SILVER_DATA_DIR", silver_dir)
+
+    def reject_data(df):
+        raise ValueError("Invalid ASHE data.")
+
+    monkeypatch.setattr("housing.pipeline.validate_ashe_data", reject_data)
+
+    with pytest.raises(ValueError, match="Invalid ASHE data."):
+        run_ashe_pipeline(earnings_source_path, cv_source_path)
+
+    silver_path = silver_dir / "ashe" / "ashe_earnings.parquet"
+
+    assert not silver_path.exists()
+

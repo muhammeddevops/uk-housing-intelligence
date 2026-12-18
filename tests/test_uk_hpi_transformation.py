@@ -17,6 +17,7 @@ def test_transform_uk_hpi_indices():
     assert len(result) == 6
     assert list(result.columns) == [
         "reference_date",
+        "area_code",
         "area_name",
         "price_index",
         "observation_status",
@@ -25,5 +26,7 @@ def test_transform_uk_hpi_indices():
     assert result.iloc[0]["reference_date"] == pd.Timestamp("2011-01-01")
     assert result.iloc[0]["area_name"] == "United Kingdom"
     assert result.iloc[0]["price_index"] == 59.1
+    assert result.iloc[0]["area_code"] == "K02000001"
+    assert result.iloc[3]["area_code"] == "N92000002"
 
 

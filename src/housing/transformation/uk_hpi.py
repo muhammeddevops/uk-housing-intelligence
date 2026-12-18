@@ -2,6 +2,24 @@
 import pandas as pd
 
 
+AREA_CODE_MAPPING = {
+    "United Kingdom": "K02000001",
+    "Great Britain": "K03000001",
+    "England": "E92000001",
+    "Wales": "W92000004",
+    "Scotland": "S92000003",
+    "Northern Ireland": "N92000002",
+    "North East": "E12000001",
+    "North West": "E12000002",
+    "Yorkshire and The Humber": "E12000003",
+    "East Midlands": "E12000004",
+    "West Midlands": "E12000005",
+    "East": "E12000006",
+    "London": "E12000007",
+    "South East": "E12000008",
+    "South West": "E12000009",
+}
+
 def transform_uk_hpi_indices(raw_df: pd.DataFrame) -> pd.DataFrame:
     """Transform UK HPI index data from wide to long format."""
 
@@ -42,7 +60,9 @@ def transform_uk_hpi_indices(raw_df: pd.DataFrame) -> pd.DataFrame:
         value_name="price_index",
     )
 
+    df["area_code"] = df["area_name"].map(AREA_CODE_MAPPING)
+
 
     return df[
-        ["reference_date", "area_name", "price_index", "observation_status"]
+        ["reference_date", "area_code", "area_name", "price_index", "observation_status"]
     ]

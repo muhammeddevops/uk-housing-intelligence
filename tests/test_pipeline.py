@@ -52,6 +52,7 @@ def test_run_uk_hpi_pipeline(tmp_path, monkeypatch):
     assert len(stored_df) == 4
     assert list(stored_df.columns) == [
         "reference_date",
+        "area_code",
         "area_name",
         "price_index",
         "observation_status",

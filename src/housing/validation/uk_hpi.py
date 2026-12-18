@@ -6,6 +6,7 @@ def validate_uk_hpi_indices(df: pd.DataFrame) -> None:
 
     required_columns = [
         "reference_date",
+        "area_code",
         "area_name",
         "price_index",
         "observation_status",
@@ -22,7 +23,7 @@ def validate_uk_hpi_indices(df: pd.DataFrame) -> None:
     if df[required_columns].isna().any().any():
         raise ValueError("UK HPI dataset contains missing values.")
 
-    if df.duplicated(subset=["reference_date", "area_name"]).any():
+    if df.duplicated(subset=["reference_date", "area_code"]).any():
         raise ValueError("Duplicate date and geography combinations found.")
 
     if (df["price_index"] <= 0).any():

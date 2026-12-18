@@ -56,8 +56,8 @@ def run_ashe_pipeline(earnings_source_path: Path, cv_source_path: Path,) -> Path
     store_bronze_file(earnings_source_path, bronze_earnings_path)
     store_bronze_file(cv_source_path, bronze_cv_path)
 
-    earnings_df = extract_ashe_data(earnings_source_path)
-    cv_df = extract_ashe_data(cv_source_path)
+    earnings_df = extract_ashe_data(bronze_earnings_path)
+    cv_df = extract_ashe_data(bronze_cv_path)
 
     transformed_df = transform_ashe_data(earnings_df, cv_df)
 

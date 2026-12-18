@@ -2,9 +2,9 @@ import pandas as pd
 
 REQUIRED_COLUMNS = [
     "reference_date",
-    "Area code",
-    "Area name",
-    "Region or country name",
+    "area_code",
+    "area_name",
+    "region_or_country_name",
     "property_category",
     "index_status",
     "index",
@@ -27,11 +27,11 @@ def validate_pipr_data(df: pd.DataFrame) -> None:
     if df.empty:
         raise ValueError("PIPR dataset is empty.")
 
-    if df[["reference_date", "Area name"]].isna().any().any():
+    if df[["reference_date", "area_name"]].isna().any().any():
         raise ValueError("PIPR dataset contains missing dates or area names.")
 
     if df.duplicated(
-        subset=["reference_date", "Area code", "Area name", "property_category"]
+        subset=["reference_date", "area_code", "area_name", "property_category"]
     ).any():
         raise ValueError("Duplicate date, geography and property category combinations found.")
 

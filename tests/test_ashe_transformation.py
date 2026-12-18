@@ -45,3 +45,13 @@ def test_transform_ashe_data():
     assert scilly.iloc[0]["mean_earnings"] == 741.8
     assert scilly.iloc[0]["mean_status"] == "acceptable"
 
+    # Geography codes should not contain leading apostrophes.
+    assert not transformed_df["area_code"].str.startswith("'").any()
+
+    # Geography codes should not contain missing values.
+    assert transformed_df["area_code"].notna().all()
+
+    # Geography names should not contain leading or trailing whitespace.
+    assert transformed_df["area_name"].eq(
+        transformed_df["area_name"].str.strip()
+    ).all()

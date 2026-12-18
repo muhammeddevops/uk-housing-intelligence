@@ -10,9 +10,9 @@ def valid_pipr_data():
 
     return pd.DataFrame({
         "reference_date": [pd.Timestamp("2026-01-01")],
-        "Area code": ["E07000244"],
-        "Area name": ["Preston"],
-        "Region or country name": ["North West"],
+        "area_code": ["E07000244"],
+        "area_name": ["Preston"],
+        "region_or_country_name": ["North West"],
         "property_category": ["overall"],
         "index_status": ["available"],
         "index": [105.4],
@@ -46,7 +46,7 @@ def test_validate_pipr_data_empty_dataset(valid_pipr_data):
 
 def test_validate_pipr_data_missing_geography(valid_pipr_data):
     invalid_df = valid_pipr_data.copy()
-    invalid_df.loc[0, "Area name"] = None
+    invalid_df.loc[0, "area_name"] = None
 
     with pytest.raises(ValueError, match="missing dates or area names"):
         validate_pipr_data(invalid_df)

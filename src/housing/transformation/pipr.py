@@ -67,4 +67,13 @@ def transform_pipr_data(raw_df: pd.DataFrame) -> pd.DataFrame:
     # Combine all nine property categories.
     transformed_df = pd.concat(category_frames, ignore_index=True)
 
+    # Standardise geographical column names.
+    transformed_df = transformed_df.rename(
+        columns={
+            "Area code": "area_code",
+            "Area name": "area_name",
+            "Region or country name": "region_or_country_name",
+        }
+    )
+
     return transformed_df

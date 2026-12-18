@@ -1,7 +1,6 @@
 
 import pandas as pd
 
-
 AREA_CODE_MAPPING = {
     "United Kingdom": "K02000001",
     "Great Britain": "K03000001",

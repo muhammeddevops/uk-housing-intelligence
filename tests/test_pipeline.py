@@ -96,7 +96,7 @@ def test_pipeline_rejects_invalid_data(tmp_path, monkeypatch):
     assert not silver_path.exists()
 
 
-def test_run_pipr_timeline(tmp_path, monkeypatch):
+def test_run_pipr_pipeline(tmp_path, monkeypatch):
     source_path = tmp_path / "ons_private_rent_index.xlsx"
 
     source_df = pd.DataFrame({

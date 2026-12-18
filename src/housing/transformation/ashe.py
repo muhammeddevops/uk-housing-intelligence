@@ -105,4 +105,14 @@ def transform_ashe_data(
         }
     )
 
+    # Remove leading and trailing whitespace from geographical names.
+    silver_df["area_name"] = silver_df["area_name"].str.strip()
+
+    # Remove leading apostrophes from geographical codes.
+    silver_df["area_code"] = silver_df["area_code"].str.replace(
+        r"^'",
+        "",
+        regex=True,        
+    )
+
     return silver_df

@@ -76,9 +76,9 @@ def test_transform_pipr_data_structure(sample_pipr_data):
 
     expected_columns = [
         "reference_date",
-        "Area code",
-        "Area name",
-        "Region or country name",
+        "area_code",
+        "area_name",
+        "region_or_country_name",
         "property_category",
         "index_status",
         "index",
@@ -102,7 +102,7 @@ def test_transform_pipr_data_values(sample_pipr_data):
     ].iloc[0]
 
     assert overall["reference_date"] == pd.Timestamp("2026-01-01")
-    assert overall["Area name"] == "Preston"
+    assert overall["area_name"] == "Preston"
     assert overall["index"] == 105.4
     assert overall["monthly_change"] == 0.5
     assert overall["annual_change"] == 3.2
@@ -124,8 +124,8 @@ def test_transform_pipr_data_unavailable_measurement(sample_pipr_data):
 def test_transform_pipr_data_geography_marker(sample_pipr_data):
     transformed_df = transform_pipr_data(sample_pipr_data)
 
-    assert transformed_df["Area code"].isna().all()
-    assert (transformed_df["Area name"] == "Preston").all()
+    assert transformed_df["area_code"].isna().all()
+    assert (transformed_df["area_name"] == "Preston").all()
 
 
 def test_transform_pipr_data_numeric_types(sample_pipr_data):

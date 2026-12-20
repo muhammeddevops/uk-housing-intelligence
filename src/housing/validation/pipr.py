@@ -46,7 +46,7 @@ def validate_pipr_data(df: pd.DataFrame) -> None:
 
     for column in status_columns:
         if not df[column].isin(valid_statuses).all():
-            raise ValueError({f"Invalid observation status in {column}."})
+            raise ValueError(f"Invalid observation status in {column}.")
 
     
     measurement_columns = {

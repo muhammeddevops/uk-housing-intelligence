@@ -14,8 +14,8 @@ def store_bronze_file(source_path: Path, destination_path: Path) -> Path:
     return destination_path
 
 
-def store_silver_parquet(df: pd.DataFrame, destination_path: Path) -> Path:
-    """Store transformed data as a Parquet file in the silver layer."""
+def store_parquet(df: pd.DataFrame, destination_path: Path) -> Path:
+    """Store a dataframe as a Parquet file."""
 
     destination_path.parent.mkdir(parents=True, exist_ok=True)
 

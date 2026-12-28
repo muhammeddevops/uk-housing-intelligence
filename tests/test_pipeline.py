@@ -3,6 +3,7 @@ import pytest
 
 from housing.pipeline import (
     run_ashe_pipeline,
+    run_housing_market_pipeline,
     run_pipr_pipeline,
     run_uk_hpi_pipeline,
 )
@@ -339,3 +340,60 @@ def test_ashe_pipeline_rejects_invalid_data(tmp_path, monkeypatch):
 
     assert not silver_path.exists()
 
+
+def test_run_housing_market_pipeline(tmp_path, monkeypatch):
+    silver_dir = tmp_path / "silver"
+    gold_dir = tmp_path / "gold"
+
+    hpi_dir = silver_dir / "uk_hpi"
+    pipr_dir = silver_dir / "pipr"
+
+    hpi_dir.mkdir(parents=True)
+    pipr_dir.mkdir(parents=True)
+
+    hpi_df = pd.DataFrame({
+        "reference_date": pd.to_datetime(["2025-01-01", "2025-02-01"]),
+        "area_code": ["E07000121", "E07000121"],
+        "area_name": ["Lancaster", "Lancaster"],
+        "price_index": [120.5, 121.0],
+        "observation_status": ["available", "available"],        
+    })
+
+    pipr_df = pd.DataFrame({
+                "reference_date": pd.to_datetime(["2025-01-01", "2025-02-01"]),
+        "area_code": ["E07000121", "E07000121"],
+        "property_category": ["overall", "overall"],
+        "index": [110.5, 111.0],
+        "rental_price": [750.0, 755.0],
+        "index_status": ["available", "available"],
+        "rental_price_status": ["available", "available"],
+        "monthly_change": [0.5, 0.7],
+        "annual_change": [3.2, 3.5],
+        "monthly_change_status": ["available", "available"],
+        "annual_change_status": ["available", "available"],
+    })
+
+    hpi_path = hpi_dir / "uk_hpi_indices.parquet"
+    pipr_path = pipr_dir / "pipr_data.parquet"
+
+    hpi_df.to_parquet(hpi_path, index=False)
+    pipr_df.to_parquet(pipr_path, index=False)
+
+    monkeypatch.setattr("housing.pipeline.SILVER_DATA_DIR", silver_dir)
+    monkeypatch.setattr("housing.pipeline.GOLD_DATA_DIR", gold_dir)
+
+    result = run_housing_market_pipeline()
+
+    gold_path = gold_dir / "housing_market" / "housing_market.parquet"
+
+    assert result == gold_path
+    assert gold_path.exists()
+
+    stored_df = pd.read_parquet(gold_path)
+
+    assert len(stored_df) == 2
+    assert stored_df["area_code"].nunique() == 1
+    assert stored_df["area_name"].tolist() == ["Lancaster", "Lancaster"]
+    assert stored_df["house_price_index"].tolist() == [120.5, 121.0]
+    assert stored_df["rental_price"].tolist() == [750.0, 755.0]
+    assert not stored_df.duplicated(["area_code", "reference_date"]).any()

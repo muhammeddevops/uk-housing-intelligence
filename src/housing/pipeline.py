@@ -1,14 +1,18 @@
 from pathlib import Path
 
-from housing.config import BRONZE_DATA_DIR, SILVER_DATA_DIR
+import pandas as pd
+
+from housing.config import BRONZE_DATA_DIR, GOLD_DATA_DIR, SILVER_DATA_DIR
+from housing.gold.housing_market import transform_housing_market
 from housing.ingestion.ashe import extract_ashe_data
 from housing.ingestion.pipr import extract_pipr_data
 from housing.ingestion.uk_hpi import extract_uk_hpi_indices
-from housing.storage.local import store_bronze_file, store_silver_parquet
+from housing.storage.local import store_bronze_file, store_parquet
 from housing.transformation.ashe import transform_ashe_data
 from housing.transformation.pipr import transform_pipr_data
 from housing.transformation.uk_hpi import transform_uk_hpi_indices
 from housing.validation.ashe import validate_ashe_data
+from housing.validation.housing_market import validate_housing_market_data
 from housing.validation.pipr import validate_pipr_data
 from housing.validation.uk_hpi import validate_uk_hpi_indices
 
@@ -27,7 +31,7 @@ def run_uk_hpi_pipeline(source_path: Path) -> Path:
 
     validate_uk_hpi_indices(transformed_df)
 
-    return store_silver_parquet(transformed_df, silver_path)
+    return store_parquet(transformed_df, silver_path)
 
 
 def run_pipr_pipeline(source_path: Path) -> Path:
@@ -42,7 +46,7 @@ def run_pipr_pipeline(source_path: Path) -> Path:
     transformed_df = transform_pipr_data(raw_df)
     validate_pipr_data(transformed_df)
 
-    return store_silver_parquet(transformed_df, silver_path)
+    return store_parquet(transformed_df, silver_path)
 
 def run_ashe_pipeline(earnings_source_path: Path, cv_source_path: Path,) -> Path:
     """Run the ASHE ingestion and transformation pipeline."""
@@ -63,4 +67,22 @@ def run_ashe_pipeline(earnings_source_path: Path, cv_source_path: Path,) -> Path
 
     validate_ashe_data(transformed_df)
 
-    return store_silver_parquet(transformed_df, silver_path)
+    return store_parquet(transformed_df, silver_path)
+
+
+def run_housing_market_pipeline() -> Path:
+    """Build and store the Gold housing market dataset."""
+
+    hpi_path = SILVER_DATA_DIR / "uk_hpi" / "uk_hpi_indices.parquet"
+    pipr_path = SILVER_DATA_DIR / "pipr" / "pipr_data.parquet"
+    gold_path = GOLD_DATA_DIR / "housing_market" / "housing_market.parquet"
+
+    hpi_df = pd.read_parquet(hpi_path)
+    pipr_df = pd.read_parquet(pipr_path)
+
+
+    transformed_df = transform_housing_market(hpi_df, pipr_df)
+
+    validate_housing_market_data(transformed_df)
+
+    return store_parquet(transformed_df, gold_path)

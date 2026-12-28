@@ -1,7 +1,6 @@
 import pandas as pd
 import pytest
 
-
 from housing.validation.housing_market import validate_housing_market_data
 
 

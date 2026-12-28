@@ -1,6 +1,6 @@
 import pandas as pd
 
-from housing.storage.local import store_bronze_file, store_silver_parquet
+from housing.storage.local import store_bronze_file, store_parquet
 
 
 def test_store_bronze_file(tmp_path):
@@ -16,7 +16,7 @@ def test_store_bronze_file(tmp_path):
     assert destination_path.read_bytes() == b"test file content"
 
 
-def test_store_silver_parquet(tmp_path):
+def test_store_parquet(tmp_path):
     destination_path = tmp_path / "silver" / "uk_hpi" / "uk_hpi.parquet"
 
     df = pd.DataFrame(
@@ -26,7 +26,7 @@ def test_store_silver_parquet(tmp_path):
         }
     )
 
-    result = store_silver_parquet(df, destination_path)
+    result = store_parquet(df, destination_path)
 
     stored_df = pd.read_parquet(destination_path)
 

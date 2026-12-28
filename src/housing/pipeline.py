@@ -4,6 +4,7 @@ import pandas as pd
 
 from housing.config import BRONZE_DATA_DIR, GOLD_DATA_DIR, SILVER_DATA_DIR
 from housing.gold.housing_market import transform_housing_market
+from housing.gold.rental_affordability import transform_rental_affordability
 from housing.ingestion.ashe import extract_ashe_data
 from housing.ingestion.pipr import extract_pipr_data
 from housing.ingestion.uk_hpi import extract_uk_hpi_indices
@@ -14,6 +15,9 @@ from housing.transformation.uk_hpi import transform_uk_hpi_indices
 from housing.validation.ashe import validate_ashe_data
 from housing.validation.housing_market import validate_housing_market_data
 from housing.validation.pipr import validate_pipr_data
+from housing.validation.rental_affordability import (
+    validate_rental_affordability_data,
+)
 from housing.validation.uk_hpi import validate_uk_hpi_indices
 
 
@@ -86,3 +90,28 @@ def run_housing_market_pipeline() -> Path:
     validate_housing_market_data(transformed_df)
 
     return store_parquet(transformed_df, gold_path)
+
+
+def run_rental_affordability_pipeline() -> Path:
+    """Build and store the Gold rental affordability dataset."""
+
+    ashe_path = SILVER_DATA_DIR / "ashe" / "ashe_earnings.parquet"
+    pipr_path = SILVER_DATA_DIR / "pipr" / "pipr_data.parquet"
+
+    ashe_df = pd.read_parquet(ashe_path)
+    pipr_df = pd.read_parquet(pipr_path)
+
+    affordability_df = transform_rental_affordability(
+        ashe_df,
+        pipr_df,
+    )
+
+
+    validate_rental_affordability_data(affordability_df)
+
+    output_path = GOLD_DATA_DIR / "rental_affordability" / "rental_affordability.parquet"
+
+    store_parquet(affordability_df, output_path)
+
+    return output_path
+

@@ -5,6 +5,7 @@ from housing.pipeline import (
     run_ashe_pipeline,
     run_housing_market_pipeline,
     run_pipr_pipeline,
+    run_rental_affordability_pipeline,
     run_uk_hpi_pipeline,
 )
 
@@ -397,3 +398,50 @@ def test_run_housing_market_pipeline(tmp_path, monkeypatch):
     assert stored_df["house_price_index"].tolist() == [120.5, 121.0]
     assert stored_df["rental_price"].tolist() == [750.0, 755.0]
     assert not stored_df.duplicated(["area_code", "reference_date"]).any()
+
+
+
+def test_run_rental_affordability_pipeline(tmp_path, monkeypatch):
+    silver_dir = tmp_path / "silver"
+    gold_dir = tmp_path / "gold"
+
+    ashe_dir = silver_dir / "ashe"
+    pipr_dir = silver_dir / "pipr"
+
+    ashe_dir.mkdir(parents=True)
+    pipr_dir.mkdir(parents=True)
+
+    ashe_df = pd.DataFrame(
+        {
+            "area_code": ["E12000001", "E12000002"],
+            "area_name": ["North East", "North West"],
+            "median_earnings": [600, 650],            
+        }
+    )
+
+    pipr_df = pd.DataFrame(
+        {
+            "area_code": ["E12000001", "E12000002"],
+            "property_category": ["overall", "overall"],
+            "reference_date": pd.to_datetime(
+                ["2026-09-01", "2026-09-01"]
+            ),
+            "rental_price": [700, 750],            
+        }
+    )
+
+    ashe_df.to_parquet(ashe_dir / "ashe_earnings.parquet")
+    pipr_df.to_parquet(pipr_dir / "pipr_data.parquet")
+
+    monkeypatch.setattr("housing.pipeline.SILVER_DATA_DIR", silver_dir)
+    monkeypatch.setattr("housing.pipeline.GOLD_DATA_DIR", gold_dir)
+
+    output_path = run_rental_affordability_pipeline()
+
+    assert output_path.exists()
+
+    result = pd.read_parquet(output_path)
+
+    assert len(result) == 2
+    assert result["area_code"].tolist() == ["E12000001", "E12000002"]
+    assert result["monthly_rent"].tolist() == [700, 750]

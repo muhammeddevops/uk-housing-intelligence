@@ -11,6 +11,27 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U housing_user -d uk_housing_intelligence"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: uk-housing-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: uk_housing_intelligence
+      DB_USER: housing_user
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./data:/app/data
 
 volumes:
   postgres_data:

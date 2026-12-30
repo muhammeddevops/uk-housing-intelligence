@@ -2,7 +2,13 @@ from unittest.mock import MagicMock, patch
 
 import pandas as pd
 
-from housing.storage.postgres import get_connection, initialise_database, load_housing_market_data
+from housing.storage.postgres import (
+    get_connection,
+    initialise_database,
+    load_gold_data_to_postgres,
+    load_housing_market_data,
+    load_rental_affordability_data,
+)
 
 
 @patch("housing.storage.postgres.psycopg.connect")
@@ -90,3 +96,67 @@ def test_load_housing_market_data(mock_read_parquet, mock_get_connection):
     assert "DO UPDATE" in insert_query
 
     mock_connection.close.assert_called_once()
+
+
+@patch("housing.storage.postgres.get_connection")
+@patch("housing.storage.postgres.pd.read_parquet")
+def test_load_rental_affordability_data(mock_read_parquet, mock_get_connection):
+    mock_df = pd.DataFrame(
+        {
+            "area_code": ["E12000002", "E12000001"],
+            "area_name": ["North West", "North East"],
+            "rental_reference_date": [
+                pd.Timestamp("2026-09-01"),
+                pd.Timestamp("2026-09-01"),
+            ],
+            "median_weekly_earnings": [650.0, 620.0],
+            "median_monthly_earnings": [2816.67, 2686.67],
+            "monthly_rent": [950.0, 800.0],
+            "annual_rent": [11400.0, 9600.0],
+            "rent_to_earnings_ratio": [42.0, 35.5],
+        }
+    )
+
+    mock_read_parquet.return_value = mock_df
+
+    mock_connection = MagicMock()
+    mock_get_connection.return_value = mock_connection
+    mock_connection.__enter__.return_value = mock_connection
+
+    mock_cursor = MagicMock()
+    mock_connection.cursor.return_value.__enter__.return_value = mock_cursor
+
+    result = load_rental_affordability_data()
+
+    assert result == 2
+    mock_read_parquet.assert_called_once()
+
+    mock_cursor.executemany.assert_called_once()
+
+    insert_query = mock_cursor.executemany.call_args.args[0]
+
+    assert "INSERT INTO rental_affordability" in insert_query
+    assert "ON CONFLICT (area_code)" in insert_query
+    assert "DO UPDATE" in insert_query
+
+    mock_connection.close.assert_called_once()
+
+
+
+def test_load_gold_data_to_postgres():
+    # Arrange
+    with (
+        patch("housing.storage.postgres.load_housing_market_data") as mock_housing,
+        patch("housing.storage.postgres.load_rental_affordability_data") as mock_rental,
+    ):
+        mock_housing.return_value = 2100
+        mock_rental.return_value = 395
+
+        # Act
+        result = load_gold_data_to_postgres()
+
+
+        # Assert
+        assert result == (2100, 395)
+        mock_housing.assert_called_once()
+        mock_rental.assert_called_once()

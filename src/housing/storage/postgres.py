@@ -125,7 +125,7 @@ def load_rental_affordability_data() -> int:
             rent_to_earnings_ratio
         )
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-        ON CONFLICT (area code)
+        ON CONFLICT (area_code)
         DO UPDATE SET
             area_name = EXCLUDED.area_name,
             rental_reference_date = EXCLUDED.rental_reference_date,
@@ -146,3 +146,12 @@ def load_rental_affordability_data() -> int:
         connection.close()
 
     return len(df)
+
+
+def load_gold_data_to_postgres() -> tuple[int, int]:
+    """Load all Gold datasets into PostgreSQL."""
+
+    housing_market_count = load_housing_market_data()
+    rental_affordability_count = load_rental_affordability_data()
+
+    return housing_market_count, rental_affordability_count

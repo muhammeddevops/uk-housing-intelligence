@@ -93,7 +93,7 @@ def load_housing_market_data() -> int:
     connection = get_connection()
 
     try:
-        with connection.cursor() as cursor:
+        with connection, connection.cursor() as cursor:
             cursor.executemany(insert_query, records)
 
     finally:

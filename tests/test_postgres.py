@@ -86,7 +86,7 @@ def test_load_housing_market_data(mock_read_parquet, mock_get_connection):
     mock_read_parquet.assert_called_once()
 
     mock_cursor.executemany.assert_called_once()
-    
+    mock_connection.__enter__.assert_called_once()
 
     insert_query = (
         mock_cursor.executemany.call_args.args[0]

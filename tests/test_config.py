@@ -17,21 +17,25 @@ def test_data_directories():
 
 
 def test_default_database_settings(monkeypatch):
+    # Arrange
     monkeypatch.delenv("DB_HOST", raising=False)
     monkeypatch.delenv("DB_PORT", raising=False)
     monkeypatch.delenv("DB_NAME", raising=False)
     monkeypatch.delenv("DB_USER", raising=False)
     monkeypatch.delenv("DB_PASSWORD", raising=False)
 
-    # Reload config so it reads the modified environment.
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *args, **kwargs: None)
+
+    # Act: Reload config so it reads the modified environment.
     import importlib
     importlib.reload(config)
 
+    # Assert
     assert config.DB_HOST == "localhost"
     assert config.DB_PORT == 5432
     assert config.DB_NAME == "uk_housing_intelligence"
     assert config.DB_USER == "housing_user"
-    assert config.DB_PASSWORD == "dev_password"
+    assert config.DB_PASSWORD == ""
 
 
 def test_database_settings_from_environment(monkeypatch):

@@ -29,16 +29,20 @@ def get_connection() -> psycopg.Connection:
 
 
 def initialise_database() -> None:
-    """Create the database tables using the SQL schema file."""
+    """Create the database schemas and tables using the SQL schema files."""
 
-    sql_path = PROJECT_ROOT / "sql" / "create_tables.sql"
-    sql_script = sql_path.read_text()
+    sql_files = [
+        PROJECT_ROOT / "sql" / "create_tables.sql",
+        PROJECT_ROOT / "sql" / "create_staging_tables.sql"
+    ]
 
     connection = get_connection()
 
     try:
         with connection:
-            connection.execute(sql_script)
+            for sql_path in sql_files:
+                sql_script = sql_path.read_text()
+                connection.execute(sql_script)
     finally:
         connection.close()
 
@@ -129,7 +133,8 @@ def load_rental_affordability_data() -> int:
         DO UPDATE SET
             area_name = EXCLUDED.area_name,
             rental_reference_date = EXCLUDED.rental_reference_date,
-            median_weekly_earnings = EXCLUDED.median_monthly_earnings,
+            median_weekly_earnings = EXCLUDED.median_weekly_earnings,
+            median_monthly_earnings = EXCLUDED.median_monthly_earnings,
             monthly_rent = EXCLUDED.monthly_rent,
             annual_rent = EXCLUDED.annual_rent,
             rent_to_earnings_ratio = EXCLUDED.rent_to_earnings_ratio

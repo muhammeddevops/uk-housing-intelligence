@@ -34,6 +34,9 @@ def test_initialise_database(mock_get_connection, tmp_path, monkeypatch):
     sql_file = sql_directory / "create_tables.sql"
     sql_file.write_text("CREATE TABLE example (id INTEGER);")
 
+    staging_sql_file = sql_directory / "create_staging_tables.sql"
+    staging_sql_file.write_text("CREATE SCHEMA staging;")
+
     monkeypatch.setattr(
         "housing.storage.postgres.PROJECT_ROOT",
         tmp_path
@@ -41,9 +44,7 @@ def test_initialise_database(mock_get_connection, tmp_path, monkeypatch):
 
     initialise_database()
 
-    mock_connection.execute.assert_called_once_with(
-        "CREATE TABLE example (id INTEGER);"
-    )
+    assert mock_connection.execute.call_count == 2
 
     mock_connection.close.assert_called_once()
 

@@ -49,7 +49,7 @@ def test_main_runs_pipeline_in_correct_order(monkeypatch):
         "hpi",
         "pipr",
         "ashe",
+        "initialise_database",        
         "housing_market",
         "rental_affordability",
-        "initialise_database",        
     ]
